@@ -1,0 +1,25 @@
+
+# Dataset
+plant_disease_data/
+
+# Training outputs
+runs/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets
+.env
+
+# Logs
+*.log
