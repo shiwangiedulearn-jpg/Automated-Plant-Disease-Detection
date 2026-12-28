@@ -1,54 +1,77 @@
+
 treatment = {
-    "Apple Black Rot": {
-        "fertilizer": "Balanced NPK (10-10-10)",
-        "action": "Remove infected fruits, apply fungicide like captan or myclobutanil"
+    "Pepper__bell___Bacterial_spot": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected leaves, avoid overhead watering, and consult local agricultural guidance for disease management."
     },
-    "Apple Healthy": {
-        "fertilizer": "Maintain balanced NPK fertilizer",
-        "action": "No action needed, regular monitoring"
+
+    "Pepper__bell___healthy": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "No treatment required. Maintain regular watering and monitor plant health."
     },
-    "Apple Rust": {
-        "fertilizer": "Potassium-rich fertilizer",
-        "action": "Apply sulfur fungicide, remove nearby cedar trees if possible"
+
+    "Potato___Early_blight": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected leaves, avoid excessive leaf moisture, and follow recommended fungicide practices."
     },
-    "Apple Scab": {
-        "fertilizer": "Nitrogen-balanced fertilizer",
-        "action": "Apply fungicide (mancozeb), remove fallen leaves"
+
+    "Potato___Late_blight": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected plant material, avoid overhead irrigation, and seek local agricultural advice for disease control."
     },
-    "Corn Common Rust": {
-        "fertilizer": "Nitrogen fertilizer",
-        "action": "Use resistant varieties, apply fungicide if severe"
+
+    "Potato___healthy": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "No treatment required. Maintain proper irrigation and regular monitoring."
     },
-    "Corn Healthy": {
-        "fertilizer": "Nitrogen-rich fertilizer",
-        "action": "No action needed"
+
+    "Tomato_Bacterial_spot": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove severely infected leaves, avoid overhead watering, and sanitize gardening tools."
     },
-    "Corn Leaf Blight": {
-        "fertilizer": "Balanced NPK",
-        "action": "Use fungicide, crop rotation recommended"
+
+    "Tomato_Early_blight": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected lower leaves, improve air circulation, avoid wetting foliage, and follow recommended disease-control practices."
     },
-    "Potato Early blight": {
-        "fertilizer": "Nitrogen + Phosphorus",
-        "action": "Apply copper fungicide, remove infected leaves"
+
+    "Tomato_Late_blight": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected plant material, avoid overhead watering, and consult an agricultural expert for disease management."
     },
-    "Potato Late Blight": {
-        "fertilizer": "Balanced NPK",
-        "action": "Apply fungicide (chlorothalonil), avoid overhead irrigation"
+
+    "Tomato_Leaf_Mold": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Improve ventilation, reduce humidity, avoid overhead watering, and remove infected leaves."
     },
-    "Potato healthy": {
-        "fertilizer": "Balanced NPK",
-        "action": "No action needed"
+
+    "Tomato_Septoria_leaf_spot": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected lower leaves, clear plant debris, avoid overhead watering, and maintain proper spacing."
     },
-    "Tomato Bacterial Spot": {
-        "fertilizer": "Calcium-rich fertilizer",
-        "action": "Use copper-based bactericide, avoid overhead watering"
+
+    "Tomato_Spider_mites_Two_spotted_spider_mite": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Inspect the undersides of leaves, remove heavily infested leaves, and use appropriate mite-control measures."
     },
-    "Tomato Healthy": {
-        "fertilizer": "Balanced NPK",
-        "action": "No action needed"
+
+    "Tomato__Target_Spot": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected leaves, improve air circulation, avoid overhead irrigation, and follow recommended disease-control practices."
     },
-    "Tomato mosaic virus": {
-        "fertilizer": "Balanced NPK",
-        "action": "Remove infected plants, sanitize tools, no chemical cure"
+
+    "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected plants where appropriate, control whitefly populations, and use resistant varieties."
+    },
+
+    "Tomato__Tomato_mosaic_virus": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "Remove infected plants, sanitize tools and hands, and avoid handling healthy plants after infected ones."
+    },
+
+    "Tomato_healthy": {
+        "fertilizer": "Balanced NPK fertilizer",
+        "action": "No treatment required. Maintain regular watering and monitor plant health."
     }
 }

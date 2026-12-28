@@ -1,47 +1,213 @@
+
 import streamlit as st
-from ultralytics import YOLO
-import yaml
+import requests
 from PIL import Image
-from treatment import treatment
+import io
 
-# Load model
-model = YOLO(r"plant_disease_data\runs\detect\train\weights\best.pt")
+# ---------------- PAGE CONFIGURATION ----------------
 
-CONFIDENCE_THRESHOLD = 0.6  
+st.set_page_config(
+    page_title="Plant Disease Detection",
+    page_icon="🌱",
+    layout="wide"
+)
 
-# Load class names
-with open("plant_disease_data\data.yaml", "r") as f:
-    data = yaml.safe_load(f)
+# ---------------- API CONFIGURATION ----------------
 
-names = data["names"]
+API_URL = "http://127.0.0.1:8000/predict"
+GRADCAM_URL = "http://127.0.0.1:8000/gradcam"
 
-st.title("🌿 Plant Disease Detection")
+# ---------------- APPLICATION TITLE ----------------
 
-uploaded_file = st.file_uploader("Upload leaf image", type=["jpg", "png", "jpeg"])
+st.title("🌱 Plant Disease Detection System")
+
+st.write(
+    "Upload a plant leaf image to detect diseases using "
+    "our ResNet50 deep learning model."
+)
+
+st.divider()
+
+# ---------------- IMAGE UPLOAD ----------------
+
+uploaded_file = st.file_uploader(
+    "Upload a plant leaf image",
+    type=["jpg", "jpeg", "png", "webp"]
+)
 
 if uploaded_file is not None:
-    image = Image.open(uploaded_file)
-    st.image(image, caption="Uploaded Image")
 
-    results = model(image)
+    try:
+        image = Image.open(uploaded_file).convert("RGB")
 
-    for r in results:
-      if len(r.boxes) > 0:
-          # pick highest confidence box
-          best_box = max(r.boxes, key=lambda x: float(x.conf))
+        col1, col2 = st.columns(2)
 
-          cls = int(best_box.cls)
-          disease = names[cls].replace("___", " ").replace("_", " ")
-          conf = float(best_box.conf)
+        with col1:
+            st.subheader("Uploaded Leaf Image")
+            st.image(image, use_container_width=True)
 
-          # Check if confidence is above threshold
-          if conf < CONFIDENCE_THRESHOLD:
-              st.error(f"❌ Invalid Image - Not a leaf or too unclear (Confidence: {conf:.2f})")
-          else:
-              st.write(f"🦠 Disease: {disease}")
-              st.write(f"📊 Confidence: {conf:.2f}")
+        with col2:
+            st.subheader("Disease Detection")
 
-        # show treatment
-          if disease in treatment:
-              st.write(f"🌿 Fertilizer: {treatment[disease]['fertilizer']}")
-              st.write(f"🛠 Action: {treatment[disease]['action']}")
+            if st.button("🔍 Detect Disease", use_container_width=True):
+
+                # Convert image into bytes
+                image_bytes = io.BytesIO()
+                image.save(image_bytes, format="JPEG")
+                image_bytes.seek(0)
+
+                files = {
+                    "file": (
+                        "leaf.jpg",
+                        image_bytes.getvalue(),
+                        "image/jpeg"
+                    )
+                }
+
+                try:
+                    # ---------------- DISEASE PREDICTION ----------------
+
+                    with st.spinner("Analyzing leaf image..."):
+
+                        response = requests.post(
+                            API_URL,
+                            files=files,
+                            timeout=120
+                        )
+
+                        response.raise_for_status()
+                        result = response.json()
+
+                    if result.get("status") == "success":
+
+                        st.success("Disease Detection Successful!")
+
+                        st.markdown("### 🌿 Prediction Results")
+
+                        st.write(
+                            "**Detected Disease:**",
+                            result["disease"]
+                        )
+
+                        confidence = float(result["confidence"])
+
+                        st.metric(
+                            "Model Confidence",
+                            f"{confidence:.2f}%"
+                        )
+
+                        st.progress(
+                            min(max(confidence / 100, 0.0), 1.0)
+                        )
+
+                        st.divider()
+
+                        # ---------------- RECOMMENDATIONS ----------------
+
+                        st.markdown("### 🧪 Fertilizer Recommendation")
+
+                        st.info(
+                            result.get(
+                                "fertilizer",
+                                "Recommendation not available."
+                            )
+                        )
+
+                        st.markdown("### 💡 Recommended Action")
+
+                        st.write(
+                            result.get(
+                                "action",
+                                "Please consult an agricultural expert."
+                            )
+                        )
+
+                        st.divider()
+
+                        # ---------------- GRAD-CAM ----------------
+
+                        st.subheader("🔬 Grad-CAM Visualization")
+
+                        with st.spinner("Generating Grad-CAM heatmap..."):
+
+                            gradcam_buffer = io.BytesIO()
+                            image.save(
+                                gradcam_buffer,
+                                format="JPEG"
+                            )
+                            gradcam_buffer.seek(0)
+
+                            gradcam_files = {
+                                "file": (
+                                    "leaf.jpg",
+                                    gradcam_buffer.getvalue(),
+                                    "image/jpeg"
+                                )
+                            }
+
+                            gradcam_response = requests.post(
+                                GRADCAM_URL,
+                                files=gradcam_files,
+                                timeout=120
+                            )
+
+                            gradcam_response.raise_for_status()
+
+                            gradcam_image = Image.open(
+                                io.BytesIO(gradcam_response.content)
+                            ).convert("RGB")
+
+                        st.image(
+                            gradcam_image,
+                            caption="Grad-CAM: Areas influencing the model prediction",
+                            use_container_width=True
+                        )
+
+                        st.caption(
+                            "The highlighted regions show image areas "
+                            "that contributed to the model's prediction. "
+                            "This visualization does not guarantee "
+                            "diagnostic correctness."
+                        )
+
+                    else:
+                        st.warning(
+                            result.get(
+                                "message",
+                                "Unable to detect the disease."
+                            )
+                        )
+
+                        if "confidence" in result:
+                            st.write(
+                                f"Confidence: {result['confidence']}%"
+                            )
+
+                except requests.exceptions.ConnectionError:
+                    st.error(
+                        "Cannot connect to FastAPI. "
+                        "Please start your backend server."
+                    )
+
+                except requests.exceptions.Timeout:
+                    st.error("The prediction request timed out.")
+
+                except requests.exceptions.RequestException as e:
+                    st.error(f"API Error: {e}")
+
+                except Exception as e:
+                    st.error(f"Something went wrong: {e}")
+
+    except Exception as e:
+        st.error(f"Unable to read uploaded image: {e}")
+
+else:
+    st.info("Please upload a plant leaf image to get started.")
+
+# ---------------- FOOTER ----------------
+
+st.divider()
+
+st.caption(
+    "Powered by ResNet50 | Plant Disease Detection System"
+)

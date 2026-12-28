@@ -1,25 +1,44 @@
 
-# Dataset
-plant_disease_data/
-
-# Training outputs
-runs/
-
 # Python cache
 __pycache__/
 *.py[cod]
-
-# Model weights
-*.pt
-*.pth
-*.onnx
+*.pyo
 
 # Virtual environments
 venv/
 .venv/
+env/
 
-# Secrets
+# IDE files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 
-# Logs
+# Dataset - do not upload thousands of images
+PlantVillage/
+data/
+datasets/
+
+# Training outputs
+runs/
+logs/
 *.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+

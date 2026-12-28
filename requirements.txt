@@ -1,8 +1,11 @@
+
 streamlit
-ultralytics
-opencv-python-headless
-numpy
-pyyaml
+requests
 pillow
+numpy
+matplotlib
 torch
 torchvision
+fastapi
+uvicorn[standard]
+python-multipart
