@@ -1,11 +1,6 @@
 
 streamlit
-requests
-pillow
-numpy
-matplotlib
 torch
 torchvision
-fastapi
-uvicorn[standard]
-python-multipart
+pillow
+numpy

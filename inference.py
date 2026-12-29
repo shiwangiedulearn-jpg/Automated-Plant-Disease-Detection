@@ -1,16 +1,26 @@
+
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
+
 from torchvision import models, transforms
 from PIL import Image
 from pathlib import Path
 import numpy as np
-import matplotlib.pyplot as plt
 
-BASE_DIR = Path(__file__).parent
+# ---------------- CONFIGURATION ----------------
+
+BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "models" / "resnet50_best.pth"
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
+
+torch.set_num_threads(1)
+
+# ---------------- LOAD MODEL ----------------
 
 checkpoint = torch.load(
     MODEL_PATH,
@@ -19,13 +29,20 @@ checkpoint = torch.load(
 )
 
 model = models.resnet50(weights=None)
-model.fc = nn.Linear(model.fc.in_features, 15)
+
+model.fc = nn.Linear(
+    model.fc.in_features,
+    15
+)
 
 model.load_state_dict(checkpoint["model_state_dict"])
+
 model = model.to(device)
 model.eval()
 
 class_names = checkpoint["classes"]
+
+# ---------------- PREPROCESSING ----------------
 
 preprocess = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -36,34 +53,33 @@ preprocess = transforms.Compose([
     )
 ])
 
+# ---------------- PREDICTION ----------------
+
 def predict_image(image):
+
     image = image.convert("RGB")
 
     input_tensor = preprocess(image).unsqueeze(0).to(device)
 
-    with torch.no_grad():
+    with torch.inference_mode():
+
         outputs = model(input_tensor)
 
         probabilities = torch.softmax(outputs, dim=1)
 
-        confidence, predicted_idx = torch.max(probabilities, dim=1)
+        confidence, predicted_idx = torch.max(
+            probabilities,
+            dim=1
+        )
 
     predicted_class = class_names[predicted_idx.item()]
+
     confidence_score = confidence.item() * 100
 
     return predicted_class, confidence_score
 
-if __name__ == "__main__":
 
-    image_path = BASE_DIR / "PlantVillage" / "test" / "Tomato_Early_blight" / "0b494c44-8cd0-4491-bdfd-8a354209c3ae___RS_Erly.B 9561.JPG"
-
-    image = Image.open(image_path)
-
-    disease, confidence = predict_image(image)
-
-    print("Predicted Disease:", disease)
-    print("Confidence:", round(confidence, 2), "%")
-
+# ---------------- GRAD-CAM ----------------
 
 def generate_gradcam(image):
 
@@ -80,26 +96,40 @@ def generate_gradcam(image):
     def backward_hook(module, grad_input, grad_output):
         gradients.append(grad_output[0])
 
-    forward_handle = target_layer.register_forward_hook(forward_hook)
-    backward_handle = target_layer.register_full_backward_hook(backward_hook)
+    forward_handle = target_layer.register_forward_hook(
+        forward_hook
+    )
+
+    backward_handle = target_layer.register_full_backward_hook(
+        backward_hook
+    )
 
     try:
+
         input_tensor = preprocess(image).unsqueeze(0).to(device)
 
-        model.zero_grad()
+        model.zero_grad(set_to_none=True)
 
         with torch.enable_grad():
+
             outputs = model(input_tensor)
+
             predicted_idx = outputs.argmax(dim=1).item()
+
             score = outputs[0, predicted_idx]
+
             score.backward()
 
-        weights = gradients[0].mean(dim=(2, 3), keepdim=True)
+        weights = gradients[0].mean(
+            dim=(2, 3),
+            keepdim=True
+        )
 
         cam = (weights * activations[0]).sum(dim=1)
-        cam = torch.relu(cam)
 
-        cam = torch.nn.functional.interpolate(
+        cam = F.relu(cam)
+
+        cam = F.interpolate(
             cam.unsqueeze(1),
             size=(224, 224),
             mode="bilinear",
@@ -108,18 +138,38 @@ def generate_gradcam(image):
 
         cam = cam.squeeze().detach().cpu().numpy()
 
-        cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
+        cam = (
+            cam - cam.min()
+        ) / (
+            cam.max() - cam.min() + 1e-8
+        )
 
-        heatmap = plt.colormaps["jet"](cam)[:, :, :3]
+        # Generate Jet-style heatmap without Matplotlib
+
+        r = np.clip(1.5 - np.abs(4 * cam - 3), 0, 1)
+
+        g = np.clip(1.5 - np.abs(4 * cam - 2), 0, 1)
+
+        b = np.clip(1.5 - np.abs(4 * cam - 1), 0, 1)
+
+        heatmap = np.stack([r, g, b], axis=-1)
+
         heatmap = (heatmap * 255).astype(np.uint8)
 
         original = image.resize((224, 224))
+
         heatmap_image = Image.fromarray(heatmap)
 
-        overlay = Image.blend(original, heatmap_image, alpha=0.4)
+        overlay = Image.blend(
+            original,
+            heatmap_image,
+            alpha=0.4
+        )
 
         return overlay
 
     finally:
+
         forward_handle.remove()
+
         backward_handle.remove()
