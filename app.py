@@ -210,9 +210,14 @@ uploaded_file = st.file_uploader(
 )
 
 
+# --------------------------------------------------
+# PROCESS UPLOADED IMAGE
+# --------------------------------------------------
+
 if uploaded_file is not None:
 
     try:
+
         image = Image.open(uploaded_file).convert("RGB")
 
         image_column, result_column = st.columns(
@@ -221,7 +226,7 @@ if uploaded_file is not None:
         )
 
         # --------------------------------------------------
-        # LEFT: UPLOADED IMAGE
+        # LEFT COLUMN: UPLOADED IMAGE
         # --------------------------------------------------
 
         with image_column:
@@ -241,7 +246,7 @@ if uploaded_file is not None:
             )
 
         # --------------------------------------------------
-        # RIGHT: DISEASE DETECTION
+        # RIGHT COLUMN: DIAGNOSIS
         # --------------------------------------------------
 
         with result_column:
@@ -259,6 +264,8 @@ if uploaded_file is not None:
             if detect_button:
 
                 try:
+
+                    # PREDICTION
 
                     with st.spinner("Analyzing image..."):
 
@@ -287,6 +294,8 @@ if uploaded_file is not None:
                             disease,
                             {}
                         )
+
+                        # SUCCESS MESSAGE
 
                         st.success("Analysis completed")
 
@@ -317,9 +326,7 @@ if uploaded_file is not None:
                             min(max(confidence / 100, 0.0), 1.0)
                         )
 
-                        st.write("")
-
-                        # FERTILIZER
+                        # FERTILIZER RECOMMENDATION
 
                         st.markdown(
                             '<div class="panel">'
@@ -335,7 +342,7 @@ if uploaded_file is not None:
                             unsafe_allow_html=True
                         )
 
-                        # ACTION
+                        # RECOMMENDED ACTION
 
                         st.markdown(
                             '<div class="panel">'
@@ -351,43 +358,55 @@ if uploaded_file is not None:
                             unsafe_allow_html=True
                         )
 
-                        # GRAD-CAM
-
-                        st.markdown(
-                            '<div class="section-heading">'
-                            'Model Explainability'
-                            '</div>',
-                            unsafe_allow_html=True
-                        )
-
-                        with st.spinner(
-                            "Generating visual explanation..."
-                        ):
-
-                            gradcam_image = generate_gradcam(image)
-
-                        st.image(
-                            gradcam_image,
-                            caption="Grad-CAM visualization",
-                            use_container_width=True
-                        )
-
-                        st.markdown(
-                            """
-                            <p class="small-note">
-                            The heatmap highlights image regions that
-                            contributed to the model's prediction.
-                            It is an explanation of model behaviour,
-                            not a guarantee of diagnostic accuracy.
-                            </p>
-                            """,
-                            unsafe_allow_html=True
-                        )
-
                 except Exception as e:
 
                     st.error(
                         f"Unable to complete analysis: {e}"
+                    )
+
+        # --------------------------------------------------
+        # LEFT COLUMN: GRAD-CAM BELOW UPLOADED IMAGE
+        # --------------------------------------------------
+
+        if detect_button and confidence >= 60:
+
+            with image_column:
+
+                st.markdown(
+                    '<div class="section-heading">Model Explainability</div>',
+                    unsafe_allow_html=True
+                )
+
+                try:
+
+                    with st.spinner(
+                        "Generating visual explanation..."
+                    ):
+
+                        gradcam_image = generate_gradcam(image)
+
+                    st.image(
+                        gradcam_image,
+                        caption="Grad-CAM visualization",
+                        use_container_width=True
+                    )
+
+                    st.markdown(
+                        """
+                        <p class="small-note">
+                        Highlighted regions indicate areas that influenced
+                        the model's prediction. This visualization explains
+                        model behaviour and does not guarantee diagnostic
+                        correctness.
+                        </p>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
+                except Exception as e:
+
+                    st.error(
+                        f"Grad-CAM generation failed: {e}"
                     )
 
     except Exception as e:
