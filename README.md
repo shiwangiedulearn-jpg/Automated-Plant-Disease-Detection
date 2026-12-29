@@ -2,7 +2,9 @@
 
 An AI-powered plant disease detection application that identifies plant diseases from leaf images using **ResNet50 Transfer Learning**. The application provides disease predictions, confidence scores, fertilizer recommendations, recommended actions, and Grad-CAM visualizations.
 
-\<p align="center">   \<a href="[https://automated-plant-disease-detection-app.streamlit.app/](https://automated-plant-disease-detection-app.streamlit.app/)">     \<img src="[https://img.shields.io/badge/Live%20Demo-Streamlit-red?style=for-the-badge&logo=streamlit](https://img.shields.io/badge/Live%20Demo-Streamlit-red?style=for-the-badge\&logo=streamlit)" alt="Live Demo">   \</a>   \<a href="[https://github.com/shiwangiedulearn-jpg/Automated-Plant-Disease-Detection](https://github.com/shiwangiedulearn-jpg/Automated-Plant-Disease-Detection)">     \<img src="[https://img.shields.io/badge/GitHub-Repository-black?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-black?style=for-the-badge\&logo=github)" alt="GitHub">   \</a> \</p>
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Streamlit-red?style=for-the-badge&logo=streamlit)](https://automated-plant-disease-detection-app.streamlit.app/)
+
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-black?style=for-the-badge&logo=github)](https://github.com/shiwangiedulearn-jpg/Automated-Plant-Disease-Detection)
 
 ## 🚀 Live Application
 
